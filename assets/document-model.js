@@ -7,7 +7,7 @@ import {ExactNumber} from './mmsx-codec.js';
 import {validDate} from './production-data.js';
 import {isBuiltinCategory,categoryDefaults,elementOptions,builtinField,catalogCategories} from './element-management.js';
 import {SINGLE_SCENE_FIELDS,refSceneField,normalizeSceneSingleValues,singleSceneValue,assertSceneSingleValues,sceneValueIndex} from './scene-values.js';
-export const DOCUMENT_KEYS=['id','title','production','scenes','elements','categorySettings','boards','calendars','events','redFlags','redFlagNames','redFlagSettings','activeBoard','defaultCalendar','studio','documentEditing','stripLayouts','reportLayouts','colors','capabilities','quantitySettings'];
+export const DOCUMENT_KEYS=['id','castInteropId','title','production','scenes','elements','categorySettings','boards','calendars','events','redFlags','redFlagNames','redFlagSettings','activeBoard','defaultCalendar','studio','documentEditing','stripLayouts','reportLayouts','colors','capabilities','quantitySettings'];
 export const SCENE_FIELDS={scene:'Scena',synopsis:'Sinossi',ie:'INT / EXT',dn:'DAY / NIGHT',set:'Set',location:'Location',scriptDay:'Script day',episode:'Episodio',unit:'Unità',sequence:'Sequenza',scriptPageNumbers:'Pagine script',pagesEighths:'Pagine',estimateTimeA:'Tempo stimato',estimateTimeB:'Tempo schermo',comments:'Commenti'};
 const uid=kind=>`studio-${kind}:${crypto.randomUUID()}`;
 function clone(value,seen=new Map()){
@@ -19,7 +19,7 @@ function clone(value,seen=new Map()){
 const record=value=>value&&typeof value==='object'&&!Array.isArray(value);
 function requireRecord(value,label){if(!record(value))throw Error(`${label}: usa un oggetto di proprietà`)}
 export function snapshotDocument(p){return clone(Object.fromEntries(DOCUMENT_KEYS.map(k=>[k,p[k]])))}
-export function restoreDocument(p,s){const restored=clone(s);for(const k of DOCUMENT_KEYS)if(k!=='id'||restored[k]!==undefined)p[k]=restored[k];refreshDocument(p)}
+export function restoreDocument(p,s){const restored=clone(s);for(const k of DOCUMENT_KEYS)if((k!=='id'&&k!=='castInteropId')||restored[k]!==undefined)p[k]=restored[k];refreshDocument(p)}
 export function refreshDocument(p){
   completeProjectModel(p);
   const elements=new Map(p.elements.map(e=>[e.id,e]));
