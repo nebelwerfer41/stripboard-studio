@@ -11,6 +11,8 @@
 
 [Catalog](https://nebelwerfer41.github.io/) · [Repository](https://github.com/nebelwerfer41/stripboard-studio)
 
+**Esporta piano per Flash Suite** creates a versioned JSON snapshot of the selected plan, including shooting dates, ordered scene occurrences, scene details and breakdown elements. Save the Studio project after the first export to retain its integration identity. In the Flash Suite workspace, **Condividi piano con Flash Suite** opens the same snapshot for review in the active production.
+
 > **MMSX support:** local import and export of dataFormat 3 and 5 plans, alongside MSD support. Features, limitations, and tests are documented in [docs/mmsx-support.md](docs/mmsx-support.md).
 
 # Stripboard Studio v1.21
