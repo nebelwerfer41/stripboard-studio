@@ -18,6 +18,7 @@ import {calendarMarkup,breakdownMarkup,CALENDAR_VISIBILITY} from './workspace-vi
 import {STANDARD_PRESETS,standardLayout,presetFields,selectedFields,fieldsMarkup,fieldsPickerMarkup} from './strip-display.js';
 import {doodElements,sortDoodRows,doodSummaryCsv,effectiveDoodRules,DEFAULT_DOOD_RULES} from './dood-engine.js';
 import {castDoodCategories,castDoodSnapshot} from './cast-dood-export.js';
+import {flashSuitePlan} from './flash-suite-plan.js';
 import {doodMarkup} from './dood-view.js';
 import {productionInfoMarkup,createProductionEditing} from './production-info.js';
 import {createDoodCache,doodWindow} from './dood-performance.js';
@@ -1624,6 +1625,33 @@ function applyStudioCommand(command){
 function downloadArtifact(bytes,name,type='application/octet-stream'){
   const url=URL.createObjectURL(new Blob([bytes],{type})),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
+function suiteParentOrigin(){
+  if(window.parent===window||!document.referrer)return null;
+  const origin=new URL(document.referrer).origin;
+  const requested=new URLSearchParams(location.search).get('suiteOrigin');
+  return origin===requested?origin:null;
+}
+const suiteOrigin=suiteParentOrigin();
+$('flashSuitePlanPublish').hidden=!suiteOrigin;
+async function shareSuitePlan(event,publish=false){
+  const button=event.currentTarget,project=state.project,board=selectedBoard();
+  if(!project||!board)return;
+  button.disabled=true;
+  try{
+    const newIdentity=!project.castInteropId;
+    if(newIdentity){project.castInteropId=crypto.randomUUID();edited()}
+    const calendar=findCalendar(project,board.calendarId),plan=flashSuitePlan(project,board,calendar);
+    if(publish){
+      const categories=castDoodCategories(project,doodCache.elements(project,state.revision));
+      const reports=categories.map(category=>doodCache.report(project,state.revision,board,calendar,category));
+      const dood=castDoodSnapshot(project,board,reports);
+      window.parent.postMessage({kind:'flash-suite/studio-plan',plan:await plan,dood},suiteOrigin);
+    }else downloadArtifact(JSON.stringify(await plan),'stripboard-flash-suite.json','application/json');
+    if(newIdentity)showStatus('Salva il progetto Studio per conservare il collegamento.');
+  }catch(error){showStatus(error.message)}finally{button.disabled=false}
+}
+$('flashSuitePlanExport').addEventListener('click',event=>shareSuitePlan(event));
+$('flashSuitePlanPublish').addEventListener('click',event=>shareSuitePlan(event,true));
 function scrollDoodToDate(date){
   const dates=state.doodReport.dates,chosen=dates.find(d=>d.date>=date)||dates.at(-1);if(!chosen)return;
   const window=doodWindow(state.doodReport,state.dood),datePage=Math.floor(dates.indexOf(chosen)/window.dateLimit);
