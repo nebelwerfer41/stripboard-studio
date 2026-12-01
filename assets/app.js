@@ -1640,9 +1640,13 @@ async function shareSuitePlan(event,publish=false){
   try{
     const newIdentity=!project.castInteropId;
     if(newIdentity){project.castInteropId=crypto.randomUUID();edited()}
-    const plan=await flashSuitePlan(project,board,findCalendar(project,board.calendarId));
-    if(publish)window.parent.postMessage({kind:'flash-suite/studio-plan',plan},suiteOrigin);
-    else downloadArtifact(JSON.stringify(plan),'stripboard-flash-suite.json','application/json');
+    const calendar=findCalendar(project,board.calendarId),plan=flashSuitePlan(project,board,calendar);
+    if(publish){
+      const categories=castDoodCategories(project,doodCache.elements(project,state.revision));
+      const reports=categories.map(category=>doodCache.report(project,state.revision,board,calendar,category));
+      const dood=castDoodSnapshot(project,board,reports);
+      window.parent.postMessage({kind:'flash-suite/studio-plan',plan:await plan,dood},suiteOrigin);
+    }else downloadArtifact(JSON.stringify(await plan),'stripboard-flash-suite.json','application/json');
     if(newIdentity)showStatus('Salva il progetto Studio per conservare il collegamento.');
   }catch(error){showStatus(error.message)}finally{button.disabled=false}
 }
