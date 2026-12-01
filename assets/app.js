@@ -17,6 +17,7 @@ import {canSplit} from './calendar-selectors.js';
 import {calendarMarkup,breakdownMarkup,CALENDAR_VISIBILITY} from './workspace-views.js';
 import {STANDARD_PRESETS,standardLayout,presetFields,selectedFields,fieldsMarkup,fieldsPickerMarkup} from './strip-display.js';
 import {doodElements,sortDoodRows,doodSummaryCsv,effectiveDoodRules,DEFAULT_DOOD_RULES} from './dood-engine.js';
+import {castDoodCategories,castDoodSnapshot} from './cast-dood-export.js';
 import {doodMarkup} from './dood-view.js';
 import {productionInfoMarkup,createProductionEditing} from './production-info.js';
 import {createDoodCache,doodWindow} from './dood-performance.js';
@@ -1643,6 +1644,18 @@ $('doodView').addEventListener('click',async event=>{
     setMode('board');selectItem(scene.dataset.doodStrip,{reason:'dood'});const el=[...$('boardView').querySelectorAll('.strip-outer')].find(el=>itemKey(el)===scene.dataset.doodStrip);el?.scrollIntoView({block:'center'});return}
   if(target.closest('[data-event-manager]')){eventManager.open();return}
   if(target.closest('#doodPrint')){printService.open();return}
+  if(target.closest('#doodFlashCast')){
+    try {
+      const project=state.project,board=selectedBoard(),calendar=findCalendar(project,board.calendarId);
+      const categories=castDoodCategories(project,doodCache.elements(project,state.revision));
+      const reports=categories.map(category=>doodCache.report(project,state.revision,board,calendar,category));
+      const newIdentity=!project.castInteropId;
+      if(newIdentity){project.castInteropId=crypto.randomUUID();edited()}
+      downloadArtifact(JSON.stringify(castDoodSnapshot(project,board,reports)),'stripboard-flash-cast.json','application/json');
+      if(newIdentity)showStatus('Proiezione Flash Cast esportata. Salva il progetto Studio per conservare il collegamento.');
+    }catch(error){showStatus(error.message)}
+    return;
+  }
   if(target.closest('#doodCsv')){downloadArtifact('\uFEFF'+doodSummaryCsv(currentDoodReport()),'DOOD Summary.csv','text/csv;charset=utf-8');return}
   if(target.closest('#doodResetRule')){applyStudioCommand(()=>setDoodRules(state.project,state.board,{elementId:state.dood.ruleElement,rules:null}));return}
   const shift=target.closest('[data-dood-shift]');
